@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: GPL-3.0-or-later
 //! SigmaOS-power-manager — logind/wlogout-style power & session manager.
 //!
 //! Power actions (suspend/hibernate/reboot/shutdown/logout/lock/dpms),

@@ -1,6 +1,6 @@
 # SigmaOS-power-manager
 
-Power manager for SigmaOS inspired by SigmaOS Linux
+Power manager for SigmaOS SigmaOS-native component
 
 - **Category:** System Services
 - **Engine:** power_manager
