@@ -45,7 +45,9 @@ impl PowerAction {
 }
 
 impl fmt::Display for PowerAction {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result { write!(f, "{}", self.label()) }
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "{}", self.label())
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -72,7 +74,7 @@ impl BatteryState {
 #[derive(Debug, Clone)]
 pub struct Battery {
     pub present: bool,
-    pub percent: u8,          // 0-100
+    pub percent: u8, // 0-100
     pub state: BatteryState,
     pub time_to_empty_min: Option<u32>,
     pub time_to_full_min: Option<u32>,
@@ -80,8 +82,13 @@ pub struct Battery {
 
 impl Default for Battery {
     fn default() -> Self {
-        Self { present: true, percent: 100, state: BatteryState::Full,
-               time_to_empty_min: None, time_to_full_min: None }
+        Self {
+            present: true,
+            percent: 100,
+            state: BatteryState::Full,
+            time_to_empty_min: None,
+            time_to_full_min: None,
+        }
     }
 }
 
@@ -119,58 +126,96 @@ pub struct SigmaOSPower {
     last_activity: Instant,
     idle_timeout: Duration,
     pending: Option<PendingAction>,
-    inhibits: BTreeMap<String, String>,   // who -> why
+    inhibits: BTreeMap<String, String>, // who -> why
     session_active: bool,
 }
 
 impl SigmaOSPower {
     pub fn new() -> Self {
         Self {
-            battery: Battery::default(), ac_online: true,
+            battery: Battery::default(),
+            ac_online: true,
             last_activity: Instant::now(),
             idle_timeout: Duration::from_secs(300),
-            pending: None, inhibits: BTreeMap::new(), session_active: true,
+            pending: None,
+            inhibits: BTreeMap::new(),
+            session_active: true,
         }
     }
 
     // ---- activity / idle ----
-    pub fn note_activity(&mut self) { self.last_activity = Instant::now(); }
-    pub fn idle_for(&self) -> Duration { self.last_activity.elapsed() }
-    pub fn is_idle(&self) -> bool { self.idle_for() >= self.idle_timeout }
-    pub fn set_idle_timeout(&mut self, d: Duration) { self.idle_timeout = d; }
+    pub fn note_activity(&mut self) {
+        self.last_activity = Instant::now();
+    }
+    pub fn idle_for(&self) -> Duration {
+        self.last_activity.elapsed()
+    }
+    pub fn is_idle(&self) -> bool {
+        self.idle_for() >= self.idle_timeout
+    }
+    pub fn set_idle_timeout(&mut self, d: Duration) {
+        self.idle_timeout = d;
+    }
 
     // ---- inhibit locks (like systemd-inhibit) ----
     pub fn inhibit(&mut self, who: impl Into<String>, why: impl Into<String>) {
         self.inhibits.insert(who.into(), why.into());
     }
-    pub fn uninhibit(&mut self, who: &str) { self.inhibits.remove(who); }
-    pub fn inhibitors(&self) -> impl Iterator<Item = (&String, &String)> { self.inhibits.iter() }
+    pub fn uninhibit(&mut self, who: &str) {
+        self.inhibits.remove(who);
+    }
+    pub fn inhibitors(&self) -> impl Iterator<Item = (&String, &String)> {
+        self.inhibits.iter()
+    }
 
     // ---- session ----
-    pub fn set_session_active(&mut self, on: bool) { self.session_active = on; }
+    pub fn set_session_active(&mut self, on: bool) {
+        self.session_active = on;
+    }
 
     // ---- actions ----
     /// Request a power action. Destructive actions require `confirmed=true`
     /// or they return PendingAction unconfirmed for the UI to confirm.
-    pub fn request(&mut self, action: PowerAction, confirmed: bool) -> Result<Option<PendingAction>, PowerError> {
+    pub fn request(
+        &mut self,
+        action: PowerAction,
+        confirmed: bool,
+    ) -> Result<Option<PendingAction>, PowerError> {
         // Inhibitors block session/power-ending actions (lock/dpms always allowed).
-        let power_affecting = matches!(action,
-            PowerAction::Suspend | PowerAction::Hibernate | PowerAction::HybridSleep
-            | PowerAction::Reboot | PowerAction::Shutdown);
+        let power_affecting = matches!(
+            action,
+            PowerAction::Suspend
+                | PowerAction::Hibernate
+                | PowerAction::HybridSleep
+                | PowerAction::Reboot
+                | PowerAction::Shutdown
+        );
         if power_affecting && !self.inhibits.is_empty() {
             let who = self.inhibits.keys().next().cloned().unwrap_or_default();
             return Err(PowerError::InhibitActive(who));
         }
         if action.destructive() && !confirmed {
-            self.pending = Some(PendingAction { action, scheduled_at: Instant::now(), confirmed: false });
+            self.pending = Some(PendingAction {
+                action,
+                scheduled_at: Instant::now(),
+                confirmed: false,
+            });
             return Ok(self.pending.clone());
         }
         // Critical battery blocks sleep when on battery.
-        if matches!(action, PowerAction::Suspend | PowerAction::Hibernate | PowerAction::HybridSleep)
-            && self.battery.percent <= 5 && self.battery.state == BatteryState::Discharging {
+        if matches!(
+            action,
+            PowerAction::Suspend | PowerAction::Hibernate | PowerAction::HybridSleep
+        ) && self.battery.percent <= 5
+            && self.battery.state == BatteryState::Discharging
+        {
             return Err(PowerError::LowBatteryBlocking);
         }
-        self.pending = Some(PendingAction { action, scheduled_at: Instant::now(), confirmed: true });
+        self.pending = Some(PendingAction {
+            action,
+            scheduled_at: Instant::now(),
+            confirmed: true,
+        });
         Ok(self.pending.clone())
     }
 
@@ -178,27 +223,58 @@ impl SigmaOSPower {
     pub fn execute_pending(&mut self) -> Option<PowerAction> {
         self.pending.take().map(|p| p.action)
     }
-    pub fn pending(&self) -> Option<&PendingAction> { self.pending.as_ref() }
-    pub fn cancel_pending(&mut self) { self.pending = None; }
+    pub fn pending(&self) -> Option<&PendingAction> {
+        self.pending.as_ref()
+    }
+    pub fn cancel_pending(&mut self) {
+        self.pending = None;
+    }
 
     // ---- reporting ----
     pub fn battery_line(&self) -> String {
-        if !self.battery.present { return "battery: none".into(); }
+        if !self.battery.present {
+            return "battery: none".into();
+        }
         let t = match self.battery.state {
-            BatteryState::Discharging => self.battery.time_to_empty_min.map(|m| format!(" ~{m}min")).unwrap_or_default(),
-            BatteryState::Charging => self.battery.time_to_full_min.map(|m| format!(" ~{m}min")).unwrap_or_default(),
+            BatteryState::Discharging => self
+                .battery
+                .time_to_empty_min
+                .map(|m| format!(" ~{m}min"))
+                .unwrap_or_default(),
+            BatteryState::Charging => self
+                .battery
+                .time_to_full_min
+                .map(|m| format!(" ~{m}min"))
+                .unwrap_or_default(),
             _ => String::new(),
         };
-        format!("battery: {}% {}{}", self.battery.percent, self.battery.state.label(), t)
+        format!(
+            "battery: {}% {}{}",
+            self.battery.percent,
+            self.battery.state.label(),
+            t
+        )
     }
     pub fn status_line(&self) -> String {
-        let p = self.pending.as_ref().map(|p| p.action.label()).unwrap_or("none");
-        format!("{} ac={} pending={} inhibitors={}", self.battery_line(), self.ac_online, p, self.inhibits.len())
+        let p = self
+            .pending
+            .as_ref()
+            .map(|p| p.action.label())
+            .unwrap_or("none");
+        format!(
+            "{} ac={} pending={} inhibitors={}",
+            self.battery_line(),
+            self.ac_online,
+            p,
+            self.inhibits.len()
+        )
     }
 }
 
 impl Default for SigmaOSPower {
-    fn default() -> Self { Self::new() }
+    fn default() -> Self {
+        Self::new()
+    }
 }
 
 #[cfg(test)]
