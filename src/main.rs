@@ -1,3 +1,4 @@
+#![forbid(unsafe_code)]
 //! SigmaOS-power-manager — wlogout/systemd-logind-style power CLI.
 //!
 //! Usage:
