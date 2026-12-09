@@ -8,16 +8,16 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 
 - **Component:** SigmaOS-power-manager
 - **Description:** Pure Rust policy for lid-close and idle-timeout decisions; delegates hardware actions to integration backends
-- **Implementation:** Rust crate — 2 source file(s), ~480 LOC
+- **Implementation:** Rust crate — 2 source file(s), ~498 LOC
 - **Language:** rust · **Maturity:** Implemented
 - **Tests:** `tests/` present · **CI workflows:** 3
-- **Last commit:** docs: refresh AI-AGENT-STATUS.md (generated status, connections, agent rules) (2026-12-09)
+- **Last commit:** Don't execute unconfirmed pending power actions (2026-12-09)
 - **Working tree:** clean
 
 ## Connection status
 
 - **Origin:** https://github.com/AaryanSinghChauhan09/SigmaOS-power-manager.git
-- **Unpushed commits:** 8
+- **Unpushed commits:** 0
 - **Registry:** declared in COMPONENTS.toml
 - **Interconnect:** `tools-sigmaos.sh` present
 - **Provides:** lid-close-policy, idle-timeout-policy
