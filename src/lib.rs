@@ -221,8 +221,14 @@ impl SigmaOSPower {
     }
 
     /// Execute the pending action (called by session daemon / test).
+    /// Unconfirmed pending actions are NOT executed — they stay queued
+    /// until `request(..., confirmed=true)` or `cancel_pending()`.
     pub fn execute_pending(&mut self) -> Option<PowerAction> {
-        self.pending.take().map(|p| p.action)
+        if self.pending.as_ref().is_some_and(|p| p.confirmed) {
+            self.pending.take().map(|p| p.action)
+        } else {
+            None
+        }
     }
     pub fn pending(&self) -> Option<&PendingAction> {
         self.pending.as_ref()
@@ -342,6 +348,18 @@ mod tests {
         assert!(m.battery_line().contains("64%") && m.battery_line().contains("180min"));
         m.battery.present = false;
         assert_eq!(m.battery_line(), "battery: none");
+    }
+
+    #[test]
+    fn unconfirmed_pending_is_not_executed() {
+        let mut m = SigmaOSPower::new();
+        m.request(PowerAction::Shutdown, false).unwrap();
+        // Daemon must not execute an action still awaiting confirmation.
+        assert_eq!(m.execute_pending(), None);
+        assert!(m.pending().is_some());
+        // After confirmation it executes.
+        m.request(PowerAction::Shutdown, true).unwrap();
+        assert_eq!(m.execute_pending(), Some(PowerAction::Shutdown));
     }
 
     #[test]
