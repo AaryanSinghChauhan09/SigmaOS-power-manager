@@ -1,6 +1,6 @@
 ---
 name: sigmaos-power-manager-maintenance
-description: Maintain SigmaOS-power-manager (system): Pure Rust policy for lid-close and idle-timeout decisions; delegates hardware actions to integration backends
+description: "Maintain SigmaOS-power-manager (system): Pure Rust policy for lid-close and idle-timeout decisions; delegates hardware actions to integration backends"
 ---
 
 # SigmaOS-power-manager Maintenance & Parity Skill
