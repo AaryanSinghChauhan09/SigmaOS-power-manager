@@ -4,7 +4,7 @@ Pure Rust policy for lid-close and idle-timeout decisions; delegates hardware ac
 
 ## Overview
 
-`SigmaOS-power-manager` is a SigmaOS component repository. It follows the fleet-wide
+`SigmaOS-power-manager` — Pure Rust policy for lid-close and idle-timeout decisions; delegates hardware actions to integration backends. It follows the fleet-wide
 engineering principles: single responsibility, fail-fast errors, secure
 defaults, AAA-tested code, and SigmaOS identity only.
 
