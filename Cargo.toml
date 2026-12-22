@@ -3,7 +3,7 @@ name = "SigmaOS-power-manager"
 version = "0.1.0"
 edition = "2021"
 license = "GPL-3.0-or-later"
-description = "SigmaOS sigmaos-power component"
+description = "Pure Rust policy for lid-close and idle-timeout decisions; delegates hardware actions to integration backends"
 
 [lib]
 name = "sigmaos_power_manager"
