@@ -4,7 +4,7 @@ Pure Rust policy for lid-close and idle-timeout decisions; delegates hardware ac
 
 ## Component contract
 
-- **Provides:** lid-close-policy, idle-timeout-policy
+- **Provides:** `lid-close-policy`, `idle-timeout-policy`
 - **Depends on:** SigmaOS-system
 - **Maturity:** Implemented
 - **Language:** rust
