@@ -4,6 +4,7 @@ tier = 2
 stability = "beta"
 language = "rust"
 description = "Pure Rust policy for lid-close and idle-timeout decisions; delegates hardware actions to integration backends"
+license = "GPL-3.0-or-later"
 upstream = ["https://github.com/linuxmint/xfce4-power-manager"]
 
 [contract]
